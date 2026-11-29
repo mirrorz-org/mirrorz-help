@@ -1,5 +1,5 @@
-import { Command } from 'cmdk';
-import { memo, startTransition, useCallback } from 'react';
+import { Command, defaultFilter } from 'cmdk';
+import { memo, startTransition, useCallback, useMemo, useState } from 'react';
 import { useSearchOpen, useSetSearchOpen } from '@/contexts/search';
 import * as stylex from '@stylexjs/stylex';
 
@@ -76,6 +76,53 @@ const styles = stylex.create({
   }
 });
 
+function SearchCommandKContent({ onSelect }: { onSelect: (pathname: string) => void }) {
+  const [search, setSearch] = useState('');
+
+  const filteredRoutes = useMemo(() => {
+    if (!search) return sortedRouteEntries;
+    const scored: Array<readonly [typeof sortedRouteEntries[number], number]> = [];
+    for (const entry of sortedRouteEntries) {
+      const score = defaultFilter(entry[0], search, [entry[1].title]);
+      if (score > 0) {
+        scored.push([entry, score]);
+      }
+    }
+    scored.sort((a, b) => b[1] - a[1]);
+    return scored.map(([entry]) => entry);
+  }, [search]);
+
+  return (
+    <>
+      <Command.Input
+        {...stylex.props(styles.input)}
+        placeholder="Search documentation"
+        value={search}
+        onValueChange={setSearch}
+        autoFocus
+      />
+
+      <Command.List {...stylex.props(styles.list)}>
+        {/* {isLoading && <Command.Loading>Hang on…</Command.Loading>} */}
+
+        <Command.Empty {...stylex.props(styles.empty)}>No results found.</Command.Empty>
+        {
+          filteredRoutes.map(([href, route]) => (
+            <Command.Item
+              value={href}
+              key={href}
+              {...stylex.props(styles.item)}
+              onSelect={onSelect}
+            >
+              {route.title}
+            </Command.Item>
+          ))
+        }
+      </Command.List>
+    </>
+  );
+}
+
 // TODO: We can replace it with full-text search in the future
 function SearchCommandK() {
   const open = useSearchOpen();
@@ -99,31 +146,9 @@ function SearchCommandK() {
       {...stylex.props(styles.root)}
       open={open}
       onOpenChange={setOpen}
+      shouldFilter={false}
     >
-      <Command.Input
-        {...stylex.props(styles.input)}
-        placeholder="Search documentation"
-        autoFocus
-      />
-
-      <Command.List {...stylex.props(styles.list)}>
-        {/* {isLoading && <Command.Loading>Hang on…</Command.Loading>} */}
-
-        <Command.Empty {...stylex.props(styles.empty)}>No results found.</Command.Empty>
-        {
-          sortedRouteEntries.map(([href, route]) => (
-            <Command.Item
-              value={href}
-              keywords={[route.title]}
-              key={href}
-              {...stylex.props(styles.item)}
-              onSelect={handleSelect}
-            >
-              {route.title}
-            </Command.Item>
-          ))
-        }
-      </Command.List>
+      <SearchCommandKContent onSelect={handleSelect} />
     </Command.Dialog>
   );
 }

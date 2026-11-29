@@ -1,5 +1,6 @@
 import { Command, defaultFilter } from 'cmdk';
-import { memo, startTransition, useCallback, useMemo, useState } from 'react';
+import { memo, startTransition, useCallback, useRef, useState } from 'react';
+import { useLayoutEffect } from 'foxact/use-isomorphic-layout-effect';
 import { useSearchOpen, useSetSearchOpen } from '@/contexts/search';
 import * as stylex from '@stylexjs/stylex';
 
@@ -76,38 +77,75 @@ const styles = stylex.create({
   }
 });
 
-function SearchCommandKContent({ onSelect }: { onSelect: (pathname: string) => void }) {
-  const [search, setSearch] = useState('');
-
-  const filteredRoutes = useMemo(() => {
-    if (!search) return sortedRouteEntries;
-    const scored: Array<readonly [typeof sortedRouteEntries[number], number]> = [];
-    for (const entry of sortedRouteEntries) {
-      const score = defaultFilter(entry[0], search, [entry[1].title]);
-      if (score > 0) {
-        scored.push([entry, score]);
-      }
+function filterRoutes(search: string) {
+  if (!search) return sortedRouteEntries;
+  const scored: Array<readonly [typeof sortedRouteEntries[number], number]> = [];
+  for (const entry of sortedRouteEntries) {
+    const score = defaultFilter(entry[0], search, [entry[1].title]);
+    if (score > 0) {
+      scored.push([entry, score]);
     }
-    scored.sort((a, b) => b[1] - a[1]);
-    return scored.map(([entry]) => entry);
-  }, [search]);
+  }
+  scored.sort((a, b) => b[1] - a[1]);
+  return scored.map(([entry]) => entry);
+}
+
+function SearchCommandKDialog({
+  onOpenChange,
+  onSelect
+}: {
+  onOpenChange: (open: boolean) => void,
+  onSelect: (pathname: string) => void
+}) {
+  const [searchState, setSearchState] = useState(() => ({
+    search: '',
+    routes: sortedRouteEntries,
+    value: sortedRouteEntries[0]?.[0] ?? ''
+  }));
+  const listRef = useRef<HTMLDivElement>(null);
+
+  const handleSearchChange = useCallback((nextSearch: string) => {
+    const nextRoutes = filterRoutes(nextSearch);
+    setSearchState({
+      search: nextSearch,
+      routes: nextRoutes,
+      value: nextRoutes[0]?.[0] ?? ''
+    });
+  }, []);
+
+  const handleValueChange = useCallback((nextValue: string) => {
+    setSearchState(prev => (prev.value === nextValue ? prev : { ...prev, value: nextValue }));
+  }, []);
+
+  useLayoutEffect(() => {
+    if (listRef.current) {
+      listRef.current.scrollTop = 0;
+    }
+  }, [searchState.search]);
 
   return (
-    <>
+    <Command.Dialog
+      {...stylex.props(styles.root)}
+      open
+      onOpenChange={onOpenChange}
+      shouldFilter={false}
+      value={searchState.value}
+      onValueChange={handleValueChange}
+    >
       <Command.Input
         {...stylex.props(styles.input)}
         placeholder="Search documentation"
-        value={search}
-        onValueChange={setSearch}
+        value={searchState.search}
+        onValueChange={handleSearchChange}
         autoFocus
       />
 
-      <Command.List {...stylex.props(styles.list)}>
+      <Command.List ref={listRef} {...stylex.props(styles.list)}>
         {/* {isLoading && <Command.Loading>Hang on…</Command.Loading>} */}
 
         <Command.Empty {...stylex.props(styles.empty)}>No results found.</Command.Empty>
         {
-          filteredRoutes.map(([href, route]) => (
+          searchState.routes.map(([href, route]) => (
             <Command.Item
               value={href}
               key={href}
@@ -119,7 +157,7 @@ function SearchCommandKContent({ onSelect }: { onSelect: (pathname: string) => v
           ))
         }
       </Command.List>
-    </>
+    </Command.Dialog>
   );
 }
 
@@ -141,15 +179,13 @@ function SearchCommandK() {
     }
   }, [router, setOpen]);
 
+  if (!open) return null;
+
   return (
-    <Command.Dialog
-      {...stylex.props(styles.root)}
-      open={open}
+    <SearchCommandKDialog
       onOpenChange={setOpen}
-      shouldFilter={false}
-    >
-      <SearchCommandKContent onSelect={handleSelect} />
-    </Command.Dialog>
+      onSelect={handleSelect}
+    />
   );
 }
 

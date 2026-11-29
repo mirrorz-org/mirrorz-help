@@ -3,13 +3,11 @@ import { memo, startTransition, useCallback } from 'react';
 import { useSearchOpen, useSetSearchOpen } from '@/contexts/search';
 import * as stylex from '@stylexjs/stylex';
 
-import routesJson from '@/routes.json';
+import { sortedRouteEntries } from '@/lib/shared/routes';
 
 // import cmdkStyles from './cmdk.module.sass';
 // import { clsx } from 'clsx';
 import { useRouter } from 'next/router';
-
-const data = Object.entries(routesJson);
 
 const styles = stylex.create({
   root: {
@@ -113,7 +111,7 @@ function SearchCommandK() {
 
         <Command.Empty {...stylex.props(styles.empty)}>No results found.</Command.Empty>
         {
-          data.map(([href, route]) => (
+          sortedRouteEntries.map(([href, route]) => (
             <Command.Item
               value={href}
               keywords={[route.title]}

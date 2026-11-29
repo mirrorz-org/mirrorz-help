@@ -4,11 +4,7 @@ import { usePathname } from '@/hooks/use-current-pathname';
 import SidebarLink from './nav-link';
 import { memo } from 'react';
 
-import _routesJson from '@/routes.json';
-import type { RoutesJson } from '@/types/routes-json';
-
-const routesJson = _routesJson as RoutesJson;
-const pathnames = Object.keys(routesJson);
+import { sortedRouteEntries } from '@/lib/shared/routes';
 
 function Sidebar() {
   const pendingRoute = usePendingRoute();
@@ -17,15 +13,14 @@ function Sidebar() {
   return (
     <ul>
       {
-        pathnames.map((pathname: string) => {
-          const route = routesJson[pathname];
+        sortedRouteEntries.map(([pathname, route]) => {
           const isPending = pendingRoute === pathname;
           const isActive = cleanedPath === pathname;
 
           return (
             <SidebarLink
               pathname={pathname}
-              key={route.title}
+              key={pathname}
               isActive={isActive}
               isPending={isPending}
               title={route.title}

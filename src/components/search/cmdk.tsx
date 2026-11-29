@@ -81,7 +81,7 @@ function filterRoutes(search: string) {
   if (!search) return sortedRouteEntries;
   const scored: Array<readonly [typeof sortedRouteEntries[number], number]> = [];
   for (const entry of sortedRouteEntries) {
-    const score = defaultFilter(entry[0], search, [entry[1].title]);
+    const score = defaultFilter(entry[1].title, search, [entry[0]]);
     if (score > 0) {
       scored.push([entry, score]);
     }

@@ -1,0 +1,4 @@
+# SJTUG serves flutter_infra from S3 via mirror-intel; directory listings require `?mirror_intel_list`.
+rewrite_url:
+- from: '/flutter_infra(_release)?/releases/stable/$'
+  to: '/flutter_infra$1/releases/stable/?mirror_intel_list'

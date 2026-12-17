@@ -1,0 +1,3 @@
+rewrite_url:
+- from: '/archive\.raspberrypi\.org/'
+  to: '/archive.raspberrypi.org/debian/'

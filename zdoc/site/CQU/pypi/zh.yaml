@@ -1,0 +1,5 @@
+block:
+- pypi
+- uv
+- uv-default
+- other

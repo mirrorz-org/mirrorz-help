@@ -15,4 +15,8 @@ export function emptyOrAbsolutUrlOrConcatWithBase(url: string | null | undefined
     : null;
 }
 
-export const sanitizeAbbrForMirrorZ = (abbr: string) => abbr.replaceAll(/\s/g, '');
+export function sanitizeAbbrForMirrorZ(abbr: string) {
+  const id = abbr.replaceAll(/\s/g, '');
+  // The catalog publishes "SJTU FTP"; accept compact MirrorZ links as well.
+  return id === 'SJTUFTP' ? 'SJTU-FTP' : id;
+}

@@ -1,7 +1,8 @@
 # Per-site overrides
 
 `zdoc/site/<abbr>/<page>/` customizes help page `<page>` for one mirror site.
-`<abbr>` is the site's MirrorZ `abbr` with whitespace removed (e.g. `SJTUG - Siyuan` → `SJTUG-Siyuan`).
+`<abbr>` is the ID returned by `sanitizeAbbrForMirrorZ`, normally the site's MirrorZ `abbr` with whitespace removed (e.g. `SJTUG - Siyuan` → `SJTUG-Siyuan`).
+`SJTU FTP` uses `SJTU-FTP` and shares the overrides for repositories that Siyuan redirects to it.
 
 ## Files
 
